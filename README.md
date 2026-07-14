@@ -27,6 +27,18 @@ sub-prices for small houses / apartments.
   itself and upserts the parsed JSON-stat2 responses. Re-run it any time to
   refresh data (bump the year selections first).
 
+## Deploying
+
+The Claude Vercel integration wasn't permitted to create a new project, so
+one manual step is needed (once):
+
+1. In Vercel: **Add New → Project → Import** `ToreArkwiz/Housemapper`.
+2. Framework preset: Next.js (auto-detected). No env vars are required —
+   the Supabase URL and public anon key are baked in with env overrides
+   available (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`).
+3. Deploy the `claude/norway-house-hunting-map-25isv9` branch (or merge it
+   to `main` first).
+
 ## Development
 
 ```bash
