@@ -43,6 +43,8 @@ export default function Home() {
   const [metricId, setMetricId] = useState<MetricId>("price");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [localScale, setLocalScale] = useState(false);
+  const [visibleIds, setVisibleIds] = useState<string[]>([]);
 
   useEffect(() => {
     let cancelled = false;
@@ -78,15 +80,27 @@ export default function Home() {
 
   const metric = METRICS[metricId];
 
+  // With local scale on, class breaks are recomputed from the municipalities
+  // in view (min 8, else fall back to the national scale).
   const values = useMemo(() => {
     if (!statsById) return [];
-    const out: number[] = [];
-    statsById.forEach((s) => {
-      const v = s[metric.field];
-      if (typeof v === "number") out.push(v);
-    });
-    return out.sort((a, b) => a - b);
-  }, [statsById, metric]);
+    const collect = (ids: Iterable<KommuneStats>) => {
+      const out: number[] = [];
+      for (const s of ids) {
+        const v = s[metric.field];
+        if (typeof v === "number") out.push(v);
+      }
+      return out.sort((a, b) => a - b);
+    };
+    if (localScale && visibleIds.length > 0) {
+      const visible = visibleIds
+        .map((id) => statsById.get(id))
+        .filter((s): s is KommuneStats => !!s);
+      const local = collect(visible);
+      if (local.length >= 8) return local;
+    }
+    return collect(statsById.values());
+  }, [statsById, metric, localScale, visibleIds]);
 
   const { breaks, colors } = useMemo(() => {
     if (values.length === 0) return { breaks: [], colors: metric.ramp };
@@ -133,6 +147,7 @@ export default function Home() {
         colors={colors}
         selectedId={selectedId}
         onSelect={setSelectedId}
+        onViewChange={setVisibleIds}
       />
 
       <div className="top-ui">
@@ -140,6 +155,8 @@ export default function Home() {
           metric={metric}
           min={values.length ? values[0] : null}
           max={values.length ? values[values.length - 1] : null}
+          localScale={localScale}
+          onToggleScale={() => setLocalScale((v) => !v)}
         />
       </div>
 

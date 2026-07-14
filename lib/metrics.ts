@@ -1,4 +1,4 @@
-export type MetricId = "price" | "crime" | "school";
+export type MetricId = "price" | "crime" | "school" | "commute";
 
 export interface KommuneStats {
   kommune_id: string;
@@ -11,6 +11,8 @@ export interface KommuneStats {
   crime_year: string | null;
   school_points: number | null;
   school_year: string | null;
+  commute_min_oslo: number | null;
+  commute_year: string | null;
 }
 
 export interface MetricDef {
@@ -45,6 +47,7 @@ export const formatNOK = (v: number) => `${nbNumber.format(v)} kr`;
 const BLUES = ["#cde2fb", "#9ec5f4", "#6da7ec", "#3987e5", "#256abf", "#184f95", "#0d366b"];
 const REDS = ["#fee5d9", "#fcbba1", "#fc9272", "#fb6a4a", "#ef3b2c", "#cb181d", "#99000d"];
 const GREENS = ["#edf8e9", "#c7e9c0", "#a1d99b", "#74c476", "#41ab5d", "#238b45", "#005a32"];
+const PURPLES = ["#f2f0f7", "#dadaeb", "#bcbddc", "#9e9ac8", "#807dba", "#6a51a3", "#4a1486"];
 
 export const NO_DATA_COLOR = "#b8b6ae";
 
@@ -91,9 +94,23 @@ export const METRICS: Record<MetricId, MetricDef> = {
     source: "SSB/KOSTRA table 12255 (avg. grunnskolepoeng)",
     format: (v) => `${nbDecimal.format(v)} pts`,
   },
+  commute: {
+    id: "commute",
+    chip: "Commute",
+    title: "Transit time to Oslo S",
+    field: "commute_min_oslo",
+    yearField: "commute_year",
+    ramp: PURPLES,
+    lowLabel: "shorter",
+    highLabel: "longer",
+    higherIsBetter: false,
+    unit: "minutes",
+    source: "Entur journey planner — fastest transit from the main town, weekday ~07:30",
+    format: (v) => `${Math.round(v)} min`,
+  },
 };
 
-export const METRIC_ORDER: MetricId[] = ["price", "crime", "school"];
+export const METRIC_ORDER: MetricId[] = ["price", "crime", "school", "commute"];
 
 /** Quantile class breaks: returns (ramp.length - 1) inner break values. */
 export function quantileBreaks(values: number[], classes: number): number[] {

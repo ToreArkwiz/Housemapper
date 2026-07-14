@@ -17,6 +17,8 @@ interface Props {
   colors: string[];
   selectedId: string | null;
   onSelect: (kommuneId: string | null) => void;
+  /** Reports which municipalities are currently visible (fires on moveend). */
+  onViewChange?: (kommuneIds: string[]) => void;
 }
 
 function fillColorExpression(
@@ -38,6 +40,7 @@ export default function MapCanvas({
   colors,
   selectedId,
   onSelect,
+  onViewChange,
 }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MLMap | null>(null);
@@ -47,6 +50,8 @@ export default function MapCanvas({
   paintRef.current = { metric, breaks, colors };
   const onSelectRef = useRef(onSelect);
   onSelectRef.current = onSelect;
+  const onViewChangeRef = useRef(onViewChange);
+  onViewChangeRef.current = onViewChange;
 
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
@@ -93,6 +98,26 @@ export default function MapCanvas({
     };
     map.on("load", applyTileMood);
     darkQuery.addEventListener("change", applyTileMood);
+
+    let lastViewKey = "";
+    const reportView = () => {
+      if (!layersReadyRef.current || !onViewChangeRef.current) return;
+      const feats = map.queryRenderedFeatures(undefined, {
+        layers: ["kommuner-fill", "kommuner-nodata"],
+      });
+      const ids = new Set<string>();
+      for (const f of feats) {
+        const id = f.properties?.kommunenummer;
+        if (id) ids.add(String(id));
+      }
+      const sorted = [...ids].sort();
+      const key = sorted.join(",");
+      if (key === lastViewKey) return;
+      lastViewKey = key;
+      onViewChangeRef.current(sorted);
+    };
+    map.on("moveend", reportView);
+    map.on("idle", reportView);
 
     const handleClick = (e: maplibregl.MapMouseEvent) => {
       if (!layersReadyRef.current) return;

@@ -6,12 +6,24 @@ interface Props {
   metric: MetricDef;
   min: number | null;
   max: number | null;
+  localScale: boolean;
+  onToggleScale: () => void;
 }
 
-export default function Legend({ metric, min, max }: Props) {
+export default function Legend({ metric, min, max, localScale, onToggleScale }: Props) {
   return (
     <div className="legend">
-      <div className="legend-title">{metric.title}</div>
+      <div className="legend-head">
+        <div className="legend-title">{metric.title}</div>
+        <button
+          className={`scale-toggle${localScale ? " active" : ""}`}
+          onClick={onToggleScale}
+          aria-pressed={localScale}
+          title="Recompute the color scale from the municipalities currently on screen"
+        >
+          {localScale ? "Local scale" : "National scale"}
+        </button>
+      </div>
       <div className="legend-bar">
         {metric.ramp.map((c) => (
           <span key={c} style={{ background: c }} />

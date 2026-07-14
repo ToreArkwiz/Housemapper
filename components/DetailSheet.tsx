@@ -14,10 +14,15 @@ interface Props {
   onClose: () => void;
 }
 
+const RANK_NOUN: Record<string, string> = {
+  price: "cheapest",
+  crime: "lowest crime",
+  school: "highest points",
+  commute: "shortest commute",
+};
+
 function rankWording(metric: MetricDef, r: MetricRank): string {
-  const noun =
-    metric.id === "price" ? "cheapest" : metric.id === "crime" ? "lowest crime" : "highest points";
-  return `#${r.rank} ${noun} of ${r.outOf} municipalities`;
+  return `#${r.rank} ${RANK_NOUN[metric.id]} of ${r.outOf} municipalities`;
 }
 
 export default function DetailSheet({ stats, ranks, onClose }: Props) {
@@ -69,7 +74,9 @@ export default function DetailSheet({ stats, ranks, onClose }: Props) {
               <div className="stat-context">
                 {id === "price"
                   ? "Too few detached-house sales for a reliable figure"
-                  : "Not published for this municipality"}
+                  : id === "commute"
+                    ? "Only computed for southeastern Norway (within ~150 km of Oslo)"
+                    : "Not published for this municipality"}
               </div>
             )}
             {id === "price" &&

@@ -30,5 +30,10 @@ export async function fetchStats(): Promise<KommuneStats[]> {
       r.price_apartment_per_m2 === null ? null : Number(r.price_apartment_per_m2),
     crime_per_1000: r.crime_per_1000 === null ? null : Number(r.crime_per_1000),
     school_points: r.school_points === null ? null : Number(r.school_points),
+    commute_min_oslo:
+      r.commute_min_oslo === null || r.commute_min_oslo === undefined
+        ? null
+        : Number(r.commute_min_oslo),
+    commute_year: r.commute_year ?? null,
   }));
 }

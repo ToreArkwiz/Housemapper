@@ -78,10 +78,38 @@ body {
   max-width: 340px;
 }
 
+.legend-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
 .legend-title {
   font-size: 13px;
   font-weight: 650;
-  margin-bottom: 6px;
+}
+
+.scale-toggle {
+  appearance: none;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 8px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  flex: none;
+}
+
+.scale-toggle.active {
+  background: var(--ink);
+  color: var(--surface);
+  border-color: transparent;
 }
 
 .legend-bar {
@@ -140,13 +168,14 @@ body {
   -webkit-backdrop-filter: blur(8px);
   color: var(--ink);
   font: inherit;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
-  padding: 10px 16px;
+  padding: 8px 11px;
   border-radius: 999px;
   box-shadow: var(--shadow);
   cursor: pointer;
   min-height: 44px;
+  white-space: nowrap;
 }
 
 .chip.active {
