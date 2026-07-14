@@ -14,6 +14,29 @@ import {
 } from "@/lib/metrics";
 import { fetchStats } from "@/lib/supabase";
 
+// Local file first (git-based deploys, dev); GitHub raw as fallback for
+// deployments that ship without public/ assets.
+const GEO_SOURCES = [
+  "/kommuner.geojson",
+  "https://raw.githubusercontent.com/ToreArkwiz/Housemapper/claude/norway-house-hunting-map-25isv9/public/kommuner.geojson",
+];
+
+async function fetchBoundaries(): Promise<GeoJSON.FeatureCollection> {
+  let lastError: unknown = null;
+  for (const url of GEO_SOURCES) {
+    try {
+      const r = await fetch(url);
+      if (!r.ok) throw new Error(`boundaries: ${r.status}`);
+      const fc = (await r.json()) as GeoJSON.FeatureCollection;
+      if (fc?.type === "FeatureCollection") return fc;
+      throw new Error("boundaries: not a FeatureCollection");
+    } catch (e) {
+      lastError = e;
+    }
+  }
+  throw lastError instanceof Error ? lastError : new Error("boundaries unavailable");
+}
+
 export default function Home() {
   const [statsById, setStatsById] = useState<Map<string, KommuneStats> | null>(null);
   const [geojson, setGeojson] = useState<GeoJSON.FeatureCollection | null>(null);
@@ -26,10 +49,7 @@ export default function Home() {
     (async () => {
       try {
         const [geoRes, stats] = await Promise.all([
-          fetch("/kommuner.geojson").then((r) => {
-            if (!r.ok) throw new Error(`boundaries: ${r.status}`);
-            return r.json() as Promise<GeoJSON.FeatureCollection>;
-          }),
+          fetchBoundaries(),
           fetchStats(),
         ]);
         if (cancelled) return;
